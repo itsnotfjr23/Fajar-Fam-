@@ -1,0 +1,6 @@
+{
+  "name": "Fajar Fam$$$",
+  "description": "A comprehensive financial recording web application with bottom navigation, dashboard, transaction reports, transaction filters, manual logging, limit setup, and AI chat parser.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
