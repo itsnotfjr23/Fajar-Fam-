@@ -12,7 +12,7 @@ import AddTransactionView from "./components/AddTransactionView";
 import ReportsView from "./components/ReportsView";
 import SettingsView from "./components/SettingsView";
 import AIDrawerChat from "./components/AIDrawerChat";
-import { formatRupiah } from "./utils";
+import { formatRupiah, triggerHaptic } from "./utils";
 
 const STORAGE_TX_KEY = "fajar_fam_transactions_v2";
 const STORAGE_SETTINGS_KEY = "fajar_fam_settings_v2";
@@ -89,10 +89,44 @@ export default function App() {
     return DEFAULT_SETTINGS;
   });
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "transaksi" | "tambah" | "laporan" | "pengaturan">("dashboard");
+  const [activeTab, setActiveTabState] = useState<"dashboard" | "transaksi" | "tambah" | "laporan" | "pengaturan">("dashboard");
+  const setActiveTab = (tab: "dashboard" | "transaksi" | "tambah" | "laporan" | "pengaturan") => {
+    triggerHaptic(10);
+    setActiveTabState(tab);
+  };
   const [isAIChatOpen, setIsAIChatOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [activeNotification, setActiveNotification] = useState<BudgetNotification | null>(null);
+  
+  // PWA/Android Installation Triggers
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [isInstallable, setIsInstallable] = useState(false);
+
+  useEffect(() => {
+    const handleBeforePrompt = (e: any) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+      setIsInstallable(true);
+    };
+    window.addEventListener("beforeinstallprompt", handleBeforePrompt);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforePrompt);
+    };
+  }, []);
+
+  const handleInstallPWA = async () => {
+    triggerHaptic(15);
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try {
+      const { outcome } = await deferredPrompt.userChoice;
+      console.log("PWA install outcome:", outcome);
+    } catch (err) {
+      console.error(err);
+    }
+    setDeferredPrompt(null);
+    setIsInstallable(false);
+  };
 
   // Sync to LocalStorage whenever transactions change
   useEffect(() => {
@@ -167,7 +201,8 @@ export default function App() {
     };
   }, []);
 
-  const handleAddTransaction = (newTx: Omit<Transaction, "id">) => {
+   const handleAddTransaction = (newTx: Omit<Transaction, "id">) => {
+    triggerHaptic(15);
     const freshTx: Transaction = {
       ...newTx,
       id: "tx-" + Math.random().toString(36).substring(2, 9),
@@ -186,6 +221,7 @@ export default function App() {
         const ninetyPercentLimit = budgetLimit * 0.9;
 
         if (spentBefore < budgetLimit && spentAfter >= budgetLimit) {
+          triggerHaptic(40);
           setActiveNotification({
             type: "danger",
             category: newTx.category,
@@ -194,6 +230,7 @@ export default function App() {
             limit: budgetLimit,
           });
         } else if (spentBefore < ninetyPercentLimit && spentAfter >= ninetyPercentLimit && spentAfter < budgetLimit) {
+          triggerHaptic(30);
           setActiveNotification({
             type: "warning",
             category: newTx.category,
@@ -211,6 +248,7 @@ export default function App() {
 
   const handleDeleteTransaction = (id: string) => {
     if (confirm("Apakah Anda yakin ingin menghapus transaksi ini?")) {
+      triggerHaptic(22);
       const updated = transactions.filter((tx) => tx.id !== id);
       setTransactions(updated);
     }
@@ -336,6 +374,8 @@ export default function App() {
               settings={settings}
               onUpdateSettings={handleUpdateSettings}
               transactions={transactions}
+              isInstallable={isInstallable}
+              onInstallPWA={handleInstallPWA}
             />
           )}
         </main>

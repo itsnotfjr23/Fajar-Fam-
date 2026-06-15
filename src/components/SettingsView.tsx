@@ -1,17 +1,21 @@
 import { useState, FormEvent } from "react";
-import { Check, Layers, ShieldCheck, HelpCircle } from "lucide-react";
+import { Check, Layers, ShieldCheck, HelpCircle, Smartphone, Download, Info } from "lucide-react";
 import { AppSettings, Transaction } from "../types";
 
 interface SettingsViewProps {
   settings: AppSettings;
   onUpdateSettings: (newSettings: Partial<AppSettings>) => void;
   transactions: Transaction[];
+  isInstallable?: boolean;
+  onInstallPWA?: () => void;
 }
 
 export default function SettingsView({
   settings,
   onUpdateSettings,
   transactions,
+  isInstallable = false,
+  onInstallPWA,
 }: SettingsViewProps) {
   // States
   const [googleClientId, setGoogleClientId] = useState(
@@ -203,6 +207,61 @@ export default function SettingsView({
                 Simpan Target Limit Anggaran
               </button>
             </form>
+          </div>
+
+          {/* Android PWA Installation Block */}
+          <div className="bg-gradient-to-br from-emerald-950/30 to-slate-900/60 border border-emerald-500/15 rounded-3xl p-6 shadow-xl space-y-4">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="font-extrabold text-sm text-white flex items-center gap-2">
+                  <Smartphone className="h-5 w-5 text-emerald-400" />
+                  Mode Aplikasi Android (PWA)
+                </h3>
+                <p className="text-[11px] text-slate-400 mt-1 font-medium leading-relaxed font-sans">
+                  Sistem Fajar Fam$$$ kini terdaftar sebagai Progressive Web App. Pasang langsung ke beranda HP Android Anda sebagai aplikasi mandiri yang super kencang!
+                </p>
+              </div>
+              <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider font-sans shrink-0">
+                Android Ready
+              </span>
+            </div>
+
+            {/* Install trigger state or default manual instructions */}
+            {isInstallable ? (
+              <div className="bg-slate-950/65 border border-emerald-500/15 p-4 rounded-2xl space-y-3">
+                <p className="text-[11px] text-emerald-300 font-semibold leading-relaxed font-sans flex items-center gap-1">
+                  <Check className="h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>Koneksi HP terdeteksi mendukung pemasangan instan! Klik tombol di bawah untuk memasang langsung ke ponsel Android Anda.</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={onInstallPWA}
+                  className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-black tracking-wide transition shadow-lg shadow-emerald-500/10 flex items-center justify-center gap-2 cursor-pointer border border-emerald-400/25 active:scale-97"
+                >
+                  <Download className="h-4 w-4" />
+                  Pasang Aplikasi di Android (Instan)
+                </button>
+              </div>
+            ) : (
+              <div className="bg-slate-950/50 border border-white/5 p-4 rounded-2xl space-y-3 text-left">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-400 uppercase tracking-wider font-sans">
+                  <Info className="h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>Petunjuk Pemasangan di HP Android</span>
+                </div>
+                <ol className="text-[11px] text-slate-400 space-y-2 list-decimal pl-4.5 font-sans leading-relaxed">
+                  <li>Buka aplikasi ini menggunakan browser <strong>Google Chrome</strong> di HP Android Anda.</li>
+                  <li>Tap tombol menu titik tiga (<strong className="text-white">⋮</strong>) di sudut kanan atas Chrome.</li>
+                  <li>Pilih opsi <strong className="text-white">"Tambahkan ke Layar Utama"</strong> atau <strong className="text-white">"Instal Aplikasi"</strong>.</li>
+                  <li>Selesai! Ikon <strong>Fajar Fam$$$</strong> akan langsung muncul di halaman beranda HP Anda dengan interface fullscreen super mulus seperti native APK.</li>
+                </ol>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-[10px] text-slate-400 font-medium font-sans pt-1 border-t border-white/5">
+              <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Bebas Biaya & No-Billing</span>
+              <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> 100% Ringan Tanpa Iklan</span>
+              <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Haptic Vibrations Aktif</span>
+            </div>
           </div>
         </div>
 

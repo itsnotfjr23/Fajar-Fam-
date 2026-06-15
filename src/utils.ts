@@ -1,3 +1,13 @@
+export function triggerHaptic(duration = 12): void {
+  if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+    try {
+      navigator.vibrate(duration);
+    } catch (err) {
+      // Silently ignore browser context block
+    }
+  }
+}
+
 export function formatRupiah(amount: number): string {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
